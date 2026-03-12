@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zakat Calculator Pro - Islamic Financial Tool</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .navbar h1 {
+            color: #1e3c72;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        select, .lang-btn {
+            padding: 10px 15px;
+            border: 2px solid #1e3c72;
+            border-radius: 6px;
+            cursor: pointer;
+            background: white;
+            color: #1e3c72;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        select:hover, .lang-btn:hover {
+            background: #1e3c72;
+            color: white;
+        }
+
+        .lang-btn {
+            padding: 10px 12px;
+            border: none;
+            background: #e8f5e9;
+            color: #27ae60;
+            font-size: 12px;
+            margin: 0 3px;
+        }
+
+        .lang-btn.active {
+            background: #27ae60;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #1e3c72;
+            margin: 25px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #2a5298;
+            font-weight: bold;
+        }
+
+        .columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .columns {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .navbar h1 {
+                justify-content: center;
+            }
+
+            .navbar-controls {
+                justify-content: center;
+                width: 100%;
+            }
+
+            .container {
+                padding: 20px;
+            }
+        }
+
+        .column {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 5px solid #2a5298;
+        }
+
+        .column.liabilities {
+            border-left-color: #e74c3c;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #bdc3c7;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 8px rgba(42, 82, 152, 0.3);
+        }
+
+        .results-section {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 30px;
+            border: 2px solid #27ae60;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .result-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-label {
+            color: #7f8c8d;
+            font-size: 13px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .result-item.assets .result-value {
+            color: #3498db;
+        }
+
+        .result-item.liabilities .result-value {
+            color: #e74c3c;
+        }
+
+        .result-item.net .result-value {
+            color: #9b59b6;
+        }
+
+        .zakat-display {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            color: white;
+            margin: 20px 0;
+            box-shadow: 0 8px 20px rgba(39, 174, 96, 0.3);
+        }
+
+        .zakat-label {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .zakat-amount {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .nisab-status {
+            font-size: 16px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .nisab-status.below {
+            background: rgba(244, 208, 63, 0.3);
+        }
+
+        .buttons-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .buttons-section {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        button {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-fetch {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+        }
+
+        .btn-fetch:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(243, 156, 18, 0.4);
+        }
+
+        .btn-pdf {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+
+        .btn-pdf:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            color: white;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(149, 165, 166, 0.4);
+        }
+
+        .btn-share {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+        }
+
+        .btn-share:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .info-box {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #3498db;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        .nisab-info {
+            background: linear-gradient(135deg, #fff9e6 0%, #ffe6cc 100%);
+            border-left-color: #f39c12;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #3498db;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .success {
+            display: none;
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border: 1px solid #c3e6cb;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .loading.show {
+            display: block;
+            animation: pulse 1.5s infinite;
+        }
+
+        .success.show {
+            display: block;
+        }
+
+        .currency-symbol {
+            font-weight: bold;
+            color: #2a5298;
+        }
+
+        .breakdown {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 13px;
+            border: 1px solid #ecf0f1;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .prayer-times-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <h1>🕌 Zakat Calculator Pro</h1>
+    <div class="navbar-controls">
+        <select id="currency" onchange="updateCurrency()">
+            <option value="INR">🇮🇳 INR (Indian Rupee)</option>
+            <option value="USD">🇺🇸 USD (US Dollar)</option>
+            <option value="AED">🇦🇪 AED (UAE Dirham)</option>
+            <option value="SAR">🇸🇦 SAR (Saudi Riyal)</option>
+            <option value="PKR">🇵🇰 PKR (Pakistani Rupee)</option>
+        </select>
+        
+        <div id="language-controls">
+            <button class="lang-btn active" onclick="setLanguage('en')" data-lang="en">EN</button>
+            <button class="lang-btn" onclick="setLanguage('hi')" data-lang="hi">हिन्दी</button>
+            <button class="lang-btn" onclick="setLanguage('ur')" data-lang="ur">اردو</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="prayer-times-banner" id="prayerBanner">
+        ☀️ May Allah accept from us all. Calculate your Zakat and fulfill this pillar of Islam.
+    </div>
+
+    <button class="btn-fetch" onclick="getMetalPrices()">⚡ Fetch Live Gold/Silver Price</button>
+    <div class="loading" id="loading">Fetching live prices...</div>
+    <div class="success" id="success">✓ Live prices updated successfully!</div>
+
+    <!-- ASSETS SECTION -->
+    <h2 class="section-title" id="assetsTitle">📊 Assets (Property You Own)</h2>
+    
+    <div class="columns">
+        <div class="column">
+            <h3 style="color: #2a5298; margin-bottom: 15px;" id="metalCategory">💎 Precious Metals</h3>
+            
+            <div class="form-group">
+                <label id="goldWeightLabel">Gold Weight (grams)</label>
+                <input type="number" id="goldWeight" min="0" step="0.01" oninput="calculate()" placeholder="0">
+            </div>
+
+            <div class="form-group">
+                <label id="goldPriceLabel">Gold Price per gram</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="number" id="goldPrice" min="0" step="0.01" oninput="calculate()" placeholder="0" style="flex: 1;">
+                    <span class="currency-symbol" id="currencyDisplay">₹</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label id="silverWeightLabel">Silver Weight (grams)</label>
+                <input type="number" id="silverWeight" min="0" step="0.01" oninput="calculate()" placeholder="0">
+            </div>
+
+            <div class="form-group">
+                <label id="silverPriceLabel">Silver Price per gram</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="number" id="silverPrice" min="0" step="0.01" oninput="calculate()" placeholder="0" style="flex: 1;">
+                    <span class="currency-symbol" id="currencyDisplay2">₹</span>
+                </div>
+            </div>
+
+            <hr style="margin: 20px 0; border: 1px solid #bdc3c7;">
+
+            <h3 style="color: #2a5298; margin-bottom: 15px;" id="cashCategory">💵 Cash & Bank</h3>
+
+            <div class="form-group">
+                <label id="cashLabel">Cash in Hand</label>
+                <input type="number" id="cash" min="0" step="0.01" oninput="calculate()" placeholder="0">
+            </div>
+
+            <div class="form-group">
+                <label id="bankLabel">Bank Balance</label>
+                <input type="number" id="bank" min="0" step="0.01" oninput="calculate()" placeholder="0">
+            </div>
+        </div>
+
+        <div class="column">
+            <h3 style="color: #2a5298; margin-bottom: 15px;" id="businessCategory">🏢 Business & Investments</h3>
+
+            <div class="form-group">
+                <label id="loanGivenLabel">Money Given as Loan</label>
+                <input type="number" id="loanGiven" min="0" step="0.01" oninput="calculate()" placeholder="0">
+            </div>
+
+            <div class="form-group">
+                <label id="businessLabel">Business Inventory / Trade Goods</label>
+                <input type="number" id="business" min="0" step="0.01" oninput="calculate()" placeholder="0">
+            </div>
+
+            <div class="form-group">
+                <label id="propertyLabel">Property Purchased for Selling</label>
+                <input type="number" id="property" min="0" step="0.01" oninput="calculate()" placeholder="0">
+            </div>
+
+            <div class="form-group">
+                <label id="investLabel">Investments / Savings</label>
+                <input type="number" id="invest" min="0" step="0.01" oninput="calculate()" placeholder="0">
+            </div>
+
+            <div class="info-box">
+                <strong>ℹ️ Info:</strong> Do not include personal home, vehicles for personal use, or household items.
+            </div>
+        </div>
+    </div>
+
+    <!-- LIABILITIES SECTION -->
+    <h2 class="section-title" id="liabilitiesTitle">📉 Liabilities (Money You Owe)</h2>
+
+    <div class="columns">
+        <div class="column liabilities">
+            <h3 style="color: #e74c3c; margin-bottom: 15px;" id="debtCategory">💳 Debts & Loans</h3>
+
+            <div class="form-group">
+                <label id="loansLabel">Personal Loans (Bank/Individual)</label>
+                <input type="number" id="loans" min="0" step="0.01" oninput="calculate()" placeholder="0">
+            </div>
+
+            <div class="form-group">
+                <label id="maharLabel">Unpaid Mahr (Islamic Dower)</label>
+                <input type="number" id="mahr" min="0" step="0.01" oninput="calculate()" placeholder="0">
+            </div>
+
+            <div class="form-group">
+                <label id="creditCardLabel">Credit Card / Other Debts</label>
+                <input type="number" id="credit" min="0" step="0.01" oninput="calculate()" placeholder="0">
+            </div>
+
+            <hr style="margin: 20px 0; border: 1px solid #bdc3c7;">
+
+            <h3 style="color: #e74c3c; margin-bottom: 15px;" id="billsCategory">📋 Bills & Expenses Due</h3>
+
+            <div class="form-group">
+                <label id="electricLabel">Electricity Bill (Pending)</label>
+                <input type="number" id="electric" min="0" step="0.01" oninput="calculate()" placeholder="0">
+            </div>
+
+            <div class="form-group">
+                <label id="gasLabel">Gas / Water Bill (Pending)</label>
+                <input type="number" id="gas" min="0" step="0.01" oninput="calculate()" placeholder="0">
+            </div>
+        </div>
+
+        <div class="column liabilities">
+            <h3 style="color: #e74c3c; margin-bottom: 15px;" id="expenseCategory">🏠 Other Expenses</h3>
+
+            <div class="form-group">
+                <label id="phoneLabel">Phone / Internet Bill (Pending)</label>
+                <input type="number" id="phone" min="0" step="0.01" oninput="calculate()" placeholder="0">
+            </div>
+
+            <div class="form-group">
+                <label id="rentLabel">House / Shop Rent (Pending)</label>
+                <input type="number" id="rent" min="0" step="0.01" oninput="calculate()" placeholder="0">
+            </div>
+
+            <div class="form-group">
+                <label id="salaryLabel">Employee Salaries (Pending)</label>
+                <input type="number" id="salary" min="0" step="0.01" oninput="calculate()" placeholder="0">
+            </div>
+
+            <div class="form-group">
+                <label id="otherLabel">Other Debts / Liabilities</label>
+                <input type="number" id="other" min="0" step="0.01" oninput="calculate()" placeholder="0">
+            </div>
+
+            <div class="info-box">
+                <strong>ℹ️ Info:</strong> Include only debts that must be paid within the lunar year.
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULTS SECTION -->
+    <div class="results-section">
+        <h2 class="section-title" id="resultsTitle">📈 Calculation Results</h2>
+
+        <div class="result-grid">
+            <div class="result-item assets">
+                <div class="result-label" id="assetsResultLabel">Total Assets</div>
+                <div class="result-value"><span id="currencyIcon">₹</span> <span id="assets">0.00</span></div>
+            </div>
+
+            <div class="result-item liabilities">
+                <div class="result-label" id="liabilitiesResultLabel">Total Liabilities</div>
+                <div class="result-value"><span id="currencyIcon2">₹</span> <span id="liabilities">0.00</span></div>
+            </div>
+
+            <div class="result-item net">
+                <div class="result-label" id="netWealthLabel">Net Wealth (Zakatable)</div>
+                <div class="result-value"><span id="currencyIcon3">₹</span> <span id="net">0.00</span></div>
+            </div>
+
+            <div class="result-item" style="background: #ffeaa7;">
+                <div class="result-label" id="nisabLabel">Nisab Status</div>
+                <div class="result-value" style="color: #d63031;" id="nisab">Enter values</div>
+            </div>
+        </div>
+
+        <!-- ZAKAT DISPLAY -->
+        <div class="zakat-display">
+            <div class="zakat-label" id="zakatLabel">ZAKAT PAYABLE (2.5%)</div>
+            <div class="zakat-amount"><span id="currencyIcon4">₹</span> <span id="zakat">0.00</span></div>
+            <div class="nisab-status" id="nisabStatus">Please enter your assets and liabilities above</div>
+        </div>
+
+        <!-- BREAKDOWN -->
+        <div class="breakdown">
+            <strong id="breakdownTitle">Zakat Calculation Breakdown:</strong>
+            <div class="breakdown-item">
+                <span id="breakdownAssets">Total Assets:</span>
+                <span><span id="currencyIcon5">₹</span> <span id="breakdownAssetsValue">0.00</span></span>
+            </div>
+            <div class="breakdown-item">
+                <span id="breakdownLiabilities">Minus Liabilities:</span>
+                <span>- <span id="currencyIcon6">₹</span> <span id="breakdownLiabilitiesValue">0.00</span></span>
+            </div>
+            <div class="breakdown-item">
+                <span id="breakdownNet">Net Wealth:</span>
+                <span><span id="currencyIcon7">₹</span> <span id="breakdownNetValue">0.00</span></span>
+            </div>
+            <div class="breakdown-item" style="border-bottom: 2px solid #2a5298; font-weight: bold; margin-top: 10px; padding-top: 10px;">
+                <span id="breakdownZakat">Zakat Due (÷ 40):</span>
+                <span><span id="currencyIcon8">₹</span> <span id="breakdownZakatValue">0.00</span></span>
+            </div>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="buttons-section">
+            <button class="btn-pdf" onclick="downloadPDF()" id="downloadBtn">📄 Download PDF Report</button>
+            <button class="btn-share" onclick="shareResult()" id="shareBtn">📤 Share Result</button>
+            <button class="btn-reset" onclick="resetForm()" id="resetBtn">🔄 Reset All</button>
+            <button class="btn-fetch" onclick="printReport()" id="printBtn">🖨️ Print Report</button>
+        </div>
+    </div>
+
+    <!-- ISLAMIC GUIDANCE -->
+    <div class="info-box" style="margin-top: 30px; background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border-left-color: #27ae60;">
+        <strong>📚 Islamic Guidance on Zakat:</strong>
+        <ul style="margin-left: 20px; margin-top: 10px; line-height: 1.8;">
+            <li>Zakat is one of the Five Pillars of Islam (obligatory for all Muslims)</li>
+            <li>It is calculated as 2.5% of wealth (1/40)</li>
+            <li>You must possess wealth above Nisab for one lunar year</li>
+            <li>Nisab value is equal to the price of 3 oz (87.48g) of gold OR 21 oz (612g) of silver</li>
+            <li>Zakat purifies your wealth and helps those in need</li>
+            <li>Consult an Islamic scholar for specific situations</li>
+        </ul>
+    </div>
+
+</div>
+
+<script>
+    // ============ LANGUAGE TRANSLATIONS ============
+    const translations = {
+        en: {
+            prayerBanner: "☀️ May Allah accept from us all. Calculate your Zakat and fulfill this pillar of Islam.",
+            fetchBtn: "⚡ Fetch Live Gold/Silver Price",
+            fetching: "Fetching live prices...",
+            fetchSuccess: "✓ Live prices updated successfully!",
+            assetsTitle: "📊 Assets (Property You Own)",
+            liabilitiesTitle: "📉 Liabilities (Money You Owe)",
+            metalCategory: "💎 Precious Metals",
+            goldWeightLabel: "Gold Weight (grams)",
+            goldPriceLabel: "Gold Price per gram",
+            silverWeightLabel: "Silver Weight (grams)",
+            silverPriceLabel: "Silver Price per gram",
+            cashCategory: "💵 Cash & Bank",
+            cashLabel: "Cash in Hand",
+            bankLabel: "Bank Balance",
+            businessCategory: "🏢 Business & Investments",
+            loanGivenLabel: "Money Given as Loan",
+            businessLabel: "Business Inventory / Trade Goods",
+            propertyLabel: "Property Purchased for Selling",
+            investLabel: "Investments / Savings",
+            debtCategory: "💳 Debts & Loans",
+            loansLabel: "Personal Loans (Bank/Individual)",
+            maharLabel: "Unpaid Mahr (Islamic Dower)",
+            creditCardLabel: "Credit Card / Other Debts",
+            billsCategory: "📋 Bills & Expenses Due",
+            electricLabel: "Electricity Bill (Pending)",
+            gasLabel: "Gas / Water Bill (Pending)",
+            expenseCategory: "🏠 Other Expenses",
+            phoneLabel: "Phone / Internet Bill (Pending)",
+            rentLabel: "House / Shop Rent (Pending)",
+            salaryLabel: "Employee Salaries (Pending)",
+            otherLabel: "Other Debts / Liabilities",
+            resultsTitle: "📈 Calculation Results",
+            assetsResultLabel: "Total Assets",
+            liabilitiesResultLabel: "Total Liabilities",
+            netWealthLabel: "Net Wealth (Zakatable)",
+            nisabLabel: "Nisab Status",
+            zakatLabel: "ZAKAT PAYABLE (2.5%)",
+            nisabStatusDefault: "Please enter your assets and liabilities above",
+            belowNisab: "⚠️ Below Nisab - No Zakat Required",
+            aboveNisab: "✓ Above Nisab - Zakat is Mandatory",
+            breakdownTitle: "Zakat Calculation Breakdown:",
+            breakdownAssets: "Total Assets:",
+            breakdownLiabilities: "Minus Liabilities:",
+            breakdownNet: "Net Wealth:",
+            breakdownZakat: "Zakat Due (÷ 40):",
+            downloadBtn: "📄 Download PDF Report",
+            shareBtn: "📤 Share Result",
+            resetBtn: "🔄 Reset All",
+            printBtn: "🖨️ Print Report"
+        },
+        hi: {
+            prayerBanner: "☀️ अल्लाह हमारे सभी कार्यों को स्वीकार करे। अपनी ज़कात की गणना करें और इस्लाम के पाँच स्तंभों में से एक को पूरा करें।",
+            fetchBtn: "⚡ सोना/चाँदी की लाइव कीमत लाएँ",
+            fetching: "लाइव कीमतें प्राप्त की जा रही हैं...",
+            fetchSuccess: "✓ लाइव कीमतें सफलतापूर्वक अपडेट की गईं!",
+            assetsTitle: "📊 संपत्ति (आपकी संपत्ति)",
+            liabilitiesTitle: "📉 देयताएँ (आपका कर्ज)",
+            metalCategory: "💎 कीमती धातुएँ",
+            goldWeightLabel: "सोना वजन (ग्राम)",
+            goldPriceLabel: "सोना मूल्य प्रति ग्राम",
+            silverWeightLabel: "चाँदी वजन (ग्राम)",
+            silverPriceLabel: "चाँदी मूल्य प्रति ग्राम",
+            cashCategory: "💵 नकद और बैंक",
+            cashLabel: "हाथ में नकद",
+            bankLabel: "बैंक संतुलन",
+            businessCategory: "🏢 व्यापार और निवेश",
+            loanGivenLabel: "कर्ज के रूप में दिया गया पैसा",
+            businessLabel: "व्यापार सूची / व्यापार सामान",
+            propertyLabel: "विक्रय के लिए खरीदी गई संपत्ति",
+            investLabel: "निवेश / बचत",
+            debtCategory: "💳 कर्ज और उधार",
+            loansLabel: "व्यक्तिगत कर्ज (बैंक/व्यक्ति)",
+            maharLabel: "अदा न किया गया मेहर (इस्लामिक दहेज)",
+            creditCardLabel: "क्रेडिट कार्ड / अन्य कर्ज",
+            billsCategory: "📋 बकाया बिल और खर्च",
+            electricLabel: "बिजली बिल (बकाया)",
+            gasLabel: "गैस / जल बिल (बकाया)",
+            expenseCategory: "🏠 अन्य खर्चे",
+            phoneLabel: "फोन / इंटरनेट बिल (बकाया)",
+            rentLabel: "घर / दुकान किराया (बकाया)",
+            salaryLabel: "कर्मचारी वेतन (बकाया)",
+            otherLabel: "अन्य कर्ज / देयताएँ",
+            resultsTitle: "📈 गणना के परिणाम",
+            assetsResultLabel: "कुल संपत्ति",
+            liabilitiesResultLabel: "कुल देयताएँ",
+            netWealthLabel: "निवल संपत्ति (ज़कात योग्य)",
+            nisabLabel: "निसाब की स्थिति",
+            zakatLabel: "देय ज़कात (2.5%)",
+            nisabStatusDefault: "कृपया ऊपर अपनी संपत्ति और देयताएँ दर्ज करें",
+            belowNisab: "⚠️ निसाब से नीचे - ज़कात आवश्यक नहीं",
+            aboveNisab: "✓ निसाब से ऊपर - ज़कात अनिवार्य है",
+            breakdownTitle: "ज़कात गणना विवरण:",
+            breakdownAssets: "कुल संपत्ति:",
+            breakdownLiabilities: "कम देयताएँ:",
+            breakdownNet: "निवल संपत्ति:",
+            breakdownZakat: "देय ज़कात (÷ 40):",
+            downloadBtn: "📄 पीडीएफ रिपोर्ट डाउनलोड करें",
+            shareBtn: "📤 परिणाम साझा करें",
+            resetBtn: "🔄 सभी रीसेट करें",
+            printBtn: "🖨️ रिपोर्ट प्रिंट करें"
+        },
+        ur: {
+            prayerBanner: "☀️ اللہ ہمارے سب کاموں کو قبول کرے۔ اپنی زکوۃ کا حساب لگائیں اور اسلام کے پنج ستونوں میں سے ایک کو پورا کریں۔",
+            fetchBtn: "⚡ سونا/چاندی کی لائیو قیمت حاصل کریں",
+            fetching: "لائیو قیمتیں حاصل کی جا رہی ہیں...",
+            fetchSuccess: "✓ لائیو قیمتیں کامیابی سے اپ ڈیٹ ہو گئیں!",
+            assetsTitle: "📊 اثاثے (آپ کی ملکیت)",
+            liabilitiesTitle: "📉 ذمہ داریاں (آپ کا قرض)",
+            metalCategory: "💎 قیمتی دھاتیں",
+            goldWeightLabel: "سونا وزن (گرام)",
+            goldPriceLabel: "سونا قیمت فی گرام",
+            silverWeightLabel: "چاندی وزن (گرام)",
+            silverPriceLabel: "چاندی قیمت فی گرام",
+            cashCategory: "💵 نقد اور بینک",
+            cashLabel: "ہاتھ میں نقد",
+            bankLabel: "بینک بیلنس",
+            businessCategory: "🏢 کاروبار اور سرمایہ کاری",
+            loanGivenLabel: "قرض کے طور پر دیا گیا پیسہ",
+            businessLabel: "کاروباری سامان / تجارتی سامان",
+            propertyLabel: "فروخت کے لیے خریدی گئی جائیداد",
+            investLabel: "سرمایہ کاری / بچت",
+            debtCategory: "💳 قرضے اور ادھار",
+            loansLabel: "ذات�� قرضے (بینک/فرد)",
+            maharLabel: "ادا نہ کیا گیا مہر (اسلامی جہیز)",
+            creditCardLabel: "کریڈٹ کارڈ / دیگر قرضے",
+            billsCategory: "📋 بکایا بل اور اخراجات",
+            electricLabel: "بجلی کا بل (بکایا)",
+            gasLabel: "گیس / پانی کا بل (بکایا)",
+            expenseCategory: "🏠 دیگر اخراجات",
+            phoneLabel: "فون / انٹرنیٹ بل (بکایا)",
+            rentLabel: "گھر / دکان کرایہ (بکایا)",
+            salaryLabel: "ملازمین کی تنخواہیں (بکایا)",
+            otherLabel: "دیگر قرضے / ذمہ داریاں",
+            resultsTitle: "📈 حساب کے نتائج",
+            assetsResultLabel: "کل اثاثے",
+            liabilitiesResultLabel: "کل ذمہ داریاں",
+            netWealthLabel: "خالص دولت (زکوۃ کے لائق)",
+            nisabLabel: "نصاب کی حالت",
+            zakatLabel: "واجب زکوۃ (2.5%)",
+            nisabStatusDefault: "براہ کرم اوپر اپنی اثاثے اور ذمہ داریاں درج کریں",
+            belowNisab: "⚠️ نصاب سے کم - زکوۃ ضروری نہیں",
+            aboveNisab: "✓ نصاب سے زیادہ - زکوۃ لازمی ہے",
+            breakdownTitle: "زکوۃ کی تفصیل:",
+            breakdownAssets: "کل اثاثے:",
+            breakdownLiabilities: "منہا ذمہ داریاں:",
+            breakdownNet: "خالص دولت:",
+            breakdownZakat: "واجب زکوۃ (÷ 40):",
+            downloadBtn: "📄 پی ڈی ایف رپورٹ ڈاؤن لوڈ کریں",
+            shareBtn: "📤 نتیجہ شیئر کریں",
+            resetBtn: "🔄 سب کو دوبارہ سیٹ کریں",
+            printBtn: "🖨️ رپورٹ پرنٹ کریں"
+        }
+    };
+
+    let currentLanguage = 'en';
+    let currentCurrency = 'INR';
+    const currencySymbols = {
+        'INR': '₹',
+        'USD': '$',
+        'AED': 'د.إ',
+        'SAR': '﷼',
+        'PKR': '₨'
+    };
+
+    // ============ CORE CALCULATION FUNCTION ============
+    function val(id) {
+        return Number(document.getElementById(id).value) || 0;
+    }
+
+    function calculate() {
+        // Calculate precious metals value
+        let goldValue = val("goldWeight") * val("goldPrice");
+        let silverValue = val("silverWeight") * val("silverPrice");
+
+        // Total Assets
+        let assets =
+            goldValue +
+            silverValue +
+            val("cash") +
+            val("bank") +
+            val("loanGiven") +
+            val("business") +
+            val("property") +
+            val("invest");
+
+        // Total Liabilities
+        let liabilities =
+            val("loans") +
+            val("mahr") +
+            val("credit") +
+            val("electric") +
+            val("gas") +
+            val("phone") +
+            val("rent") +
+            val("salary") +
+            val("other");
+
+        // Net Wealth
+        let net = assets - liabilities;
+
+        // Calculate Zakat (2.5% = 1/40)
+        let zakat = net > 0 ? net / 40 : 0;
+
+        // Calculate Nisab (612g of silver)
+        let silverNisab = val("silverPrice") * 612;
+        let status = "⚠️ Below Nisab - No Zakat Required";
+        let statusClass = "below";
+
+        if (net >= silverNisab && silverNisab > 0) {
+            status = "✓ Above Nisab - Zakat is Mandatory";
+            statusClass = "above";
+        } else if (silverNisab === 0 && net > 0) {
+            status = "❓ Enter silver price to determine Nisab";
+        }
+
+        // Update DOM
+        const currencySymbol = currencySymbols[currentCurrency] || '₹';
+
+        // Main Results
+        document.getElementById("assets").innerText = assets.toFixed(2);
+        document.getElementById("liabilities").innerText = liabilities.toFixed(2);
+        document.getElementById("net").innerText = net.toFixed(2);
+        document.getElementById("zakat").innerText = zakat.toFixed(2);
+        document.getElementById("nisab").innerText = status;
+
+        // Breakdown
+        document.getElementById("breakdownAssetsValue").innerText = assets.toFixed(2);
+        document.getElementById("breakdownLiabilitiesValue").innerText = liabilities.toFixed(2);
+        document.getElementById("breakdownNetValue").innerText = net.toFixed(2);
+        document.getElementById("breakdownZakatValue").innerText = zakat.toFixed(2);
+
+        // Update Nisab status box styling
+        const nisabStatusBox = document.getElementById("nisabStatus");
+        nisabStatusBox.className = "nisab-status " + statusClass;
+        nisabStatusBox.innerText = status + (silverNisab > 0 ? ` (Nisab: ${currencySymbol} ${silverNisab.toFixed(2)})` : '');
+    }
+
+    // ============ FETCH LIVE PRICES ============
+    async function getMetalPrices() {
+        const loading = document.getElementById("loading");
+        const success = document.getElementById("success");
+
+        loading.classList.add("show");
+        success.classList.remove("show");
+
+        try {
+            let response = await fetch("https://api.metals.live/v1/spot");
+            let data = await response.json();
+
+            let gold = data.find(m => m.gold);
+            let silver = data.find(m => m.silver);
+
+            if (gold && silver) {
+                // Convert from troy ounce (31.1035 g) to per gram
+                document.getElementById("goldPrice").value = (gold.gold / 31.1035).toFixed(2);
+                document.getElementById("silverPrice").value = (silver.silver / 31.1035).toFixed(2);
+
+                loading.classList.remove("show");
+                success.classList.add("show");
+
+                calculate();
+
+                setTimeout(() => {
+                    success.classList.remove("show");
+                }, 3000);
+            } else {
+                throw new Error("Price data not found");
+            }
+        } catch (e) {
+            loading.classList.remove("show");
+            alert("Could not fetch live prices. Please enter prices manually. Error: " + e.message);
+        }
+    }
+
+    // ============ DOWNLOAD PDF ============
+    function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        let doc = new jsPDF();
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const currencySymbol = currencySymbols[currentCurrency] || '₹';
+
+        let yPos = 15;
+
+        // Header
+        doc.setFontSize(20);
+        doc.text("🕌 Zakat Calculator Pro Report", pageWidth / 2, yPos, { align: "center" });
+        yPos += 10;
+
+        // Date
+        doc.setFontSize(11);
+        doc.text("Date: " + new Date().toLocaleDateString(), 20, yPos);
+        yPos += 8;
+
+        doc.line(20, yPos, pageWidth - 20, yPos);
+        yPos += 8;
+
+        // Assets Section
+        doc.setFontSize(13);
+        doc.setTextColor(42, 82, 152);
+        doc.text("ASSETS", 20, yPos);
+        yPos += 8;
+
+        doc.setFontSize(11);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`Gold: ${currencySymbol} ${(val("goldWeight") * val("goldPrice")).toFixed(2)}`, 30, yPos);
+        yPos += 6;
+        doc.text(`Silver: ${currencySymbol} ${(val("silverWeight") * val("silverPrice")).toFixed(2)}`, 30, yPos);
+        yPos += 6;
+        doc.text(`Cash: ${currencySymbol} ${val("cash").toFixed(2)}`, 30, yPos);
+        yPos += 6;
+        doc.text(`Bank Balance: ${currencySymbol} ${val("bank").toFixed(2)}`, 30, yPos);
+        yPos += 6;
+        doc.text(`Loans Given: ${currencySymbol} ${val("loanGiven").toFixed(2)}`, 30, yPos);
+        yPos += 6;
+        doc.text(`Business Inventory: ${currencySymbol} ${val("business").toFixed(2)}`, 30, yPos);
+        yPos += 6;
+        doc.text(`Property for Sale: ${currencySymbol} ${val("property").toFixed(2)}`, 30, yPos);
+        yPos += 6;
+        doc.text(`Investments: ${currencySymbol} ${val("invest").toFixed(2)}`, 30, yPos);
+        yPos += 10;
+
+        // Liabilities Section
+        doc.setFontSize(13);
+        doc.setTextColor(231, 76, 60);
+        doc.text("LIABILITIES", 20, yPos);
+        yPos += 8;
+
+        doc.setFontSize(11);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`Personal Loans: ${currencySymbol} ${val("loans").toFixed(2)}`, 30, yPos);
+        yPos += 6;
+        doc.text(`Mahr: ${currencySymbol} ${val("mahr").toFixed(2)}`, 30, yPos);
+        yPos += 6;
+        doc.text(`Bills & Expenses: ${currencySymbol} ${(val("electric") + val("gas") + val("phone") + val("rent")).toFixed(2)}`, 30, yPos);
+        yPos += 6;
+        doc.text(`Other Debts: ${currencySymbol} ${(val("salary") + val("other") + val("credit")).toFixed(2)}`, 30, yPos);
+        yPos += 12;
+
+        doc.line(20, yPos, pageWidth - 20, yPos);
+        yPos += 8;
+
+        // Results Section
+        doc.setFontSize(12);
+        doc.setTextColor(42, 82, 152);
+        doc.text(`Total Assets: ${currencySymbol} ${document.getElementById("assets").innerText}`, 20, yPos);
+        yPos += 8;
+
+        doc.setTextColor(231, 76, 60);
+        doc.text(`Total Liabilities: ${currencySymbol} ${document.getElementById("liabilities").innerText}`, 20, yPos);
+        yPos += 8;
+
+        doc.setTextColor(155, 89, 182);
+        doc.text(`Net Wealth: ${currencySymbol} ${document.getElementById("net").innerText}`, 20, yPos);
+        yPos += 8;
+
+        doc.line(20, yPos, pageWidth - 20, yPos);
+        yPos += 8;
+
+        // Zakat Result
+        doc.setFontSize(14);
+        doc.setTextColor(39, 174, 96);
+        doc.text(`ZAKAT PAYABLE (2.5%): ${currencySymbol} ${document.getElementById("zakat").innerText}`, 20, yPos);
+        yPos += 8;
+
+        doc.setFontSize(11);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`Nisab Status: ${document.getElementById("nisab").innerText}`, 20, yPos);
+        yPos += 12;
+
+        // Footer
+        doc.setFontSize(9);
+        doc.setTextColor(149, 165, 166);
+        doc.text("Generated by Zakat Calculator Pro | May Allah accept from us all", pageWidth / 2, doc.internal.pageSize.getHeight() - 10, { align: "center" });
+
+        doc.save("zakat-report.pdf");
+    }
+
+    // ============ PRINT REPORT ============
+    function printReport() {
+        const currencySymbol = currencySymbols[currentCurrency] || '₹';
+        const printWindow = window.open('', '', 'height=800,width=900');
+
+        printWindow.document.write('<html><head><title>Zakat Report</title>');
+        printWindow.document.write('<style>');
+        printWindow.document.write('body { font-family: Arial, sans-serif; margin: 20px; }');
+        printWindow.document.write('h1 { color: #1e3c72; }');
+        printWindow.document.write('table { width: 100%; border-collapse: collapse; margin: 20px 0; }');
+        printWindow.document.write('td { padding: 10px; border: 1px solid #ddd; }');
+        printWindow.document.write('.header { background-color: #1e3c72; color: white; font-weight: bold; }');
+        printWindow.document.write('.total { font-weight: bold; background-color: #e8f5e9; }');
+        printWindow.document.write('.zakat { font-size: 18px; color: green; font-weight: bold; background-color: #d4edda; padding: 10px; text-align: center; }');
+        printWindow.document.write('</style></head><body>');
+
+        printWindow.document.write('<h1>🕌 Zakat Calculator Report</h1>');
+        printWindow.document.write('<p>Date: ' + new Date().toLocaleDateString() + '</p>');
+
+        printWindow.document.write('<h2>ASSETS</h2>');
+        printWindow.document.write('<table>');
+        printWindow.document.write('<tr class="header"><td>Description</td><td>Amount (' + currencySymbol + ')</td></tr>');
+        printWindow.document.write('<tr><td>Gold</td><td>' + (val("goldWeight") * val("goldPrice")).toFixed(2) + '</td></tr>');
+        printWindow.document.write('<tr><td>Silver</td><td>' + (val("silverWeight") * val("silverPrice")).toFixed(2) + '</td></tr>');
+        printWindow.document.write('<tr><td>Cash</td><td>' + val("cash").toFixed(2) + '</td></tr>');
+        printWindow.document.write('<tr><td>Bank Balance</td><td>' + val("bank").toFixed(2) + '</td></tr>');
+        printWindow.document.write('<tr><td>Loans Given</td><td>' + val("loanGiven").toFixed(2) + '</td></tr>');
+        printWindow.document.write('<tr><td>Business Inventory</td><td>' + val("business").toFixed(2) + '</td></tr>');
+        printWindow.document.write('<tr><td>Property for Sale</td><td>' + val("property").toFixed(2) + '</td></tr>');
+        printWindow.document.write('<tr><td>Investments</td><td>' + val("invest").toFixed(2) + '</td></tr>');
+        printWindow.document.write('<tr class="total"><td>TOTAL ASSETS</td><td>' + document.getElementById("assets").innerText + '</td></tr>');
+        printWindow.document.write('</table>');
+
+        printWindow.document.write('<h2>LIABILITIES</h2>');
+        printWindow.document.write('<table>');
+        printWindow.document.write('<tr class="header"><td>Description</td><td>Amount (' + currencySymbol + ')</td></tr>');
+        printWindow.document.write('<tr><td>Personal Loans</td><td>' + val("loans").toFixed(2) + '</td></tr>');
+        printWindow.document.write('<tr><td>Mahr</td><td>' + val("mahr").toFixed(2) + '</td></tr>');
+        printWindow.document.write('<tr><td>Bills & Expenses</td><td>' + (val("electric") + val("gas") + val("phone") + val("rent")).toFixed(2) + '</td></tr>');
+        printWindow.document.write('<tr><td>Other Debts</td><td>' + (val("salary") + val("other") + val("credit")).toFixed(2) + '</td></tr>');
+        printWindow.document.write('<tr class="total"><td>TOTAL LIABILITIES</td><td>' + document.getElementById("liabilities").innerText + '</td></tr>');
+        printWindow.document.write('</table>');
+
+        printWindow.document.write('<h2>ZAKAT CALCULATION</h2>');
+        printWindow.document.write('<table>');
+        printWindow.document.write('<tr><td>Net Wealth (Assets - Liabilities)</td><td class="total">' + document.getElementById("net").innerText + '</td></tr>');
+        printWindow.document.write('<tr><td>Nisab Status</td><td>' + document.getElementById("nisab").innerText + '</td></tr>');
+        printWindow.document.write('<tr class="zakat"><td colspan="2">ZAKAT PAYABLE (2.5%): ' + currencySymbol + ' ' + document.getElementById("zakat").innerText + '</td></tr>');
+        printWindow.document.write('</table>');
+
+        printWindow.document.write('</body></html>');
+        printWindow.document.close();
+        printWindow.print();
+    }
+
+    // ============ SHARE RESULT ============
+    function shareResult() {
+        const currencySymbol = currencySymbols[currentCurrency] || '₹';
+        const zakatAmount = document.getElementById("zakat").innerText;
+        const nisabStatus = document.getElementById("nisab").innerText;
+        const shareText = `I calculated my Zakat using Zakat Calculator Pro. Net Wealth: ${currencySymbol} ${document.getElementById("net").innerText}. Zakat Payable: ${currencySymbol} ${zakatAmount}. Status: ${nisabStatus}. May Allah accept from us all! 🕌`;
+
+        if (navigator.share) {
+            navigator.share({
+                title: 'My Zakat Calculation',
+                text: shareText,
+                url: window.location.href
+            }).catch(err => console.log('Error sharing:', err));
+        } else {
+            // Fallback for browsers without native share
+            const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+            window.open(url, '_blank');
+        }
+    }
+
+    // ============ RESET FORM ============
+    function resetForm() {
+        if (confirm("Are you sure you want to reset all values?")) {
+            document.getElementById("goldWeight").value = '';
+            document.getElementById("goldPrice").value = '';
+            document.getElementById("silverWeight").value = '';
+            document.getElementById("silverPrice").value = '';
+            document.getElementById("cash").value = '';
+            document.getElementById("bank").value = '';
+            document.getElementById("loanGiven").value = '';
+            document.getElementById("business").value = '';
+            document.getElementById("property").value = '';
+            document.getElementById("invest").value = '';
+            document.getElementById("loans").value = '';
+            document.getElementById("mahr").value = '';
+            document.getElementById("credit").value = '';
+            document.getElementById("electric").value = '';
+            document.getElementById("gas").value = '';
+            document.getElementById("phone").value = '';
+            document.getElementById("rent").value = '';
+            document.getElementById("salary").value = '';
+            document.getElementById("other").value = '';
+
+            calculate();
+        }
+    }
+
+    // ============ CURRENCY FUNCTIONS ============
+    function updateCurrency() {
+        currentCurrency = document.getElementById("currency").value;
+        const symbol = currencySymbols[currentCurrency];
+
+        // Update all currency displays
+        const currencyIcons = document.querySelectorAll('.currency-symbol, #currencyIcon, #currencyIcon2, #currencyIcon3, #currencyIcon4, #currencyIcon5, #currencyIcon6, #currencyIcon7, #currencyIcon8');
+        currencyIcons.forEach(icon => {
+            icon.innerText = symbol;
+        });
+
+        calculate();
+    }
+
+    // ============ LANGUAGE FUNCTIONS ============
+    function setLanguage(lang) {
+        currentLanguage = lang;
+
+        // Update active button
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelector(`[onclick="setLanguage('${lang}')"]`).classList.add('active');
+
+        // Update all text
+        updateLanguageText();
+    }
+
+    function updateLanguageText() {
+        const t = translations[currentLanguage];
+
+        // Update all text elements
+        document.getElementById("prayerBanner").innerText = t.prayerBanner;
+        document.getElementById("assetsTitle").innerText = t.assetsTitle;
+        document.getElementById("liabilitiesTitle").innerText = t.liabilitiesTitle;
+        document.getElementById("metalCategory").innerText = t.metalCategory;
+        document.getElementById("goldWeightLabel").innerText = t.goldWeightLabel;
+        document.getElementById("goldPriceLabel").innerText = t.goldPriceLabel;
+        document.getElementById("silverWeightLabel").innerText = t.silverWeightLabel;
+        document.getElementById("silverPriceLabel").innerText = t.silverPriceLabel;
+        document.getElementById("cashCategory").innerText = t.cashCategory;
+        document.getElementById("cashLabel").innerText = t.cashLabel;
+        document.getElementById("bankLabel").innerText = t.bankLabel;
+        document.getElementById("businessCategory").innerText = t.businessCategory;
+        document.getElementById("loanGivenLabel").innerText = t.loanGivenLabel;
+        document.getElementById("businessLabel").innerText = t.businessLabel;
+        document.getElementById("propertyLabel").innerText = t.propertyLabel;
+        document.getElementById("investLabel").innerText = t.investLabel;
+        document.getElementById("debtCategory").innerText = t.debtCategory;
+        document.getElementById("loansLabel").innerText = t.loansLabel;
+        document.getElementById("maharLabel").innerText = t.maharLabel;
+        document.getElementById("creditCardLabel").innerText = t.creditCardLabel;
+        document.getElementById("billsCategory").innerText = t.billsCategory;
+        document.getElementById("electricLabel").innerText = t.electricLabel;
+        document.getElementById("gasLabel").innerText = t.gasLabel;
+        document.getElementById("expenseCategory").innerText = t.expenseCategory;
+        document.getElementById("phoneLabel").innerText = t.phoneLabel;
+        document.getElementById("rentLabel").innerText = t.rentLabel;
+        document.getElementById("salaryLabel").innerText = t.salaryLabel;
+        document.getElementById("otherLabel").innerText = t.otherLabel;
+        document.getElementById("resultsTitle").innerText = t.resultsTitle;
+        document.getElementById("assetsResultLabel").innerText = t.assetsResultLabel;
+        document.getElementById("liabilitiesResultLabel").innerText = t.liabilitiesResultLabel;
+        document.getElementById("netWealthLabel").innerText = t.netWealthLabel;
+        document.getElementById("nisabLabel").innerText = t.nisabLabel;
+        document.getElementById("zakatLabel").innerText = t.zakatLabel;
+        document.getElementById("nisabStatusDefault").innerText = t.nisabStatusDefault;
+        document.getElementById("breakdownTitle").innerText = t.breakdownTitle;
+        document.getElementById("breakdownAssets").innerText = t.breakdownAssets;
+        document.getElementById("breakdownLiabilities").innerText = t.breakdownLiabilities;
+        document.getElementById("breakdownNet").innerText = t.breakdownNet;
+        document.getElementById("breakdownZakat").innerText = t.breakdownZakat;
+        document.getElementById("downloadBtn").innerText = t.downloadBtn;
+        document.getElementById("shareBtn").innerText = t.shareBtn;
+        document.getElementById("resetBtn").innerText = t.resetBtn;
+        document.getElementById("printBtn").innerText = t.printBtn;
+
+        calculate();
+    }
+
+    // ============ INITIALIZE ============
+    window.addEventListener('load', function () {
+        updateCurrency();
+        calculate();
+    });
+</script>
+
+</body>
+</html>
